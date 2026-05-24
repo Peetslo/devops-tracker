@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;color:#3d3526;min-height:100vh;
+background-color:#f0ebe0;
+background-image:
+  linear-gradient(rgba(180,160,130,0.25) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(180,160,130,0.25) 1px, transparent 1px);
+background-size:28px 28px;
+position:relative;}
+body::before{content:'★';position:fixed;top:60px;left:38px;font-size:13px;color:#c4a882;opacity:.7;pointer-events:none}
+body::after{content:'♥';position:fixed;bottom:120px;right:60px;font-size:16px;color:#c47a7a;opacity:.5;pointer-events:none}
+.deco{position:fixed;pointer-events:none;z-index:999}
+.app{position:relative;z-index:1}
+.app{max-width:820px;margin:0 auto;padding:1.5rem}
+
+.hdr{text-align:center;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid #d4c9a8}
+.logo{font-family:Georgia,serif;font-size:1.8rem;font-weight:600;color:#5c7a4e;letter-spacing:0.02em}
+.logo-sub{font-size:12px;color:#9a8c6e;letter-spacing:0.08em;margin-top:2px}
+.hdr-actions{display:flex;justify-content:center;margin-top:10px}
+.print-btn{padding:6px 16px;background:#5c7a4e;border:none;border-radius:20px;color:#f0ebe0;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:0.04em}
+.print-btn:hover{background:#4a6640}
+
+.overall{background:#faf7f0;border:1px solid #d4c9a8;border-radius:16px;padding:14px 18px;margin-bottom:1.4rem}
+.ov-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ov-title{font-size:11px;color:#9a8c6e;font-weight:500;letter-spacing:0.1em;text-transform:uppercase}
+.ov-pct{font-family:Georgia,serif;font-size:1.1rem;font-weight:600;color:#5c7a4e}
+.prog-bg{background:#e8e0cc;border-radius:10px;height:7px}
+.prog-bar{height:7px;border-radius:10px;background:#7a9e6a;transition:width .6s ease}
+.cert-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.cs{border-radius:12px;padding:9px 10px;border:1px solid;text-align:center}
+.cs .cn{font-size:10px;font-weight:500;margin-bottom:2px;letter-spacing:0.05em}
+.cs .cv{font-family:Georgia,serif;font-size:1.3rem;font-weight:600}
+.cs .cc{font-size:10px;margin-top:1px;opacity:.7}
+
+.cert-tabs{display:flex;gap:6px;margin-bottom:1.2rem;flex-wrap:wrap}
+.ctab{padding:7px 14px;border-radius:20px;border:1px solid #c8bfa0;background:#faf7f0;color:#9a8c6e;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:0.02em}
+.ctab:hover{border-color:#a89878;color:#5c4a2a}
+.ctab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ctab.act{color:#3d3526;border-color:#8a7a58;background:#f0e8d0}
+
+.cert-sec{display:none}
+.cert-sec.active{display:block}
+
+.chapter{background:#faf7f0;border-radius:14px;border:1px solid #d4c9a8;margin-bottom:10px;overflow:hidden}
+.ch-header{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;user-select:none;transition:background .15s}
+.ch-header:hover{background:#f2ece0}
+.ch-num{font-family:'Crimson Pro',serif;font-size:13px;color:#b0a07a;min-width:22px;font-style:italic}
+.ch-check{width:20px;height:20px;border-radius:50%;border:1.5px solid #c8bfa0;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;color:transparent}
+.ch-check.done{background:#7a9e6a;border-color:#7a9e6a;color:#fff}
+.ch-title{flex:1;font-size:13px;font-weight:500;color:#3d3526}
+.ch-meta{font-size:11px;color:#b0a07a;white-space:nowrap}
+.ch-arrow{font-size:11px;color:#c8bfa0;transition:transform .2s;margin-left:4px}
+.ch-arrow.open{transform:rotate(180deg)}
+.ch-body{display:none;border-top:1px solid #e8e0cc}
+.ch-body.open{display:block}
+
+.topics-list{padding:4px 16px 4px 48px}
+.topic-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ede7d5}
+.topic-item:last-child{border-bottom:none}
+.t-check{width:16px;height:16px;border-radius:4px;border:1.5px solid #c8bfa0;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;cursor:pointer;transition:all .2s;color:transparent}
+.t-check.done{border-color:#7a9e6a;background:#7a9e6a;color:#fff}
+.t-name{flex:1;font-size:12.5px;color:#5c4a2a;line-height:1.4}
+.t-name.done-txt{text-decoration:line-through;color:#b0a07a}
+.t-note-btn{font-size:10px;padding:2px 10px;border-radius:10px;border:1px solid #c8bfa0;background:none;color:#9a8c6e;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;transition:all .15s}
+.t-note-btn:hover{background:#f0e8d0;border-color:#a89878}
+.t-note-btn.has-note{border-color:#7a9e6a;color:#5c7a4e;background:#eef4e8}
+
+.note-panel{background:#f5f0e2;border-top:1px solid #e8e0cc;padding:10px 16px 10px 48px}
+.note-panel textarea{width:100%;background:#faf7f0;border:1px solid #d4c9a8;border-radius:10px;padding:8px 10px;color:#3d3526;font-size:12px;resize:none;outline:none;font-family:'Inter',sans-serif;line-height:1.6}
+.note-panel textarea::placeholder{color:#c8bfa0}
+.note-panel textarea:focus{border-color:#a89878}
+.note-footer{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+.note-save{padding:5px 14px;background:#5c7a4e;border:none;border-radius:10px;color:#f0ebe0;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif}
+.note-cancel{padding:5px 12px;background:none;border:1px solid #c8bfa0;border-radius:10px;color:#9a8c6e;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif}
+
+.ch-note-area{padding:8px 16px 12px 48px;background:#f8f4ec}
+.ch-note-label{font-size:10px;color:#b0a07a;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px}
+.ch-saved-note{background:#fff;border:1px solid #d4c9a8;border-radius:10px;padding:7px 28px 7px 10px;font-size:11.5px;color:#5c4a2a;line-height:1.6;white-space:pre-wrap;margin-bottom:5px;position:relative}
+.del-note{position:absolute;top:5px;right:8px;background:none;border:none;color:#c8bfa0;cursor:pointer;font-size:12px}
+.del-note:hover{color:#9a7a5a}
+.chni-row{display:flex;gap:6px;margin-top:6px}
+.chni-input{flex:1;background:#fff;border:1px solid #d4c9a8;border-radius:10px;padding:6px 10px;color:#3d3526;font-size:11px;outline:none;font-family:'Inter',sans-serif}
+.chni-input::placeholder{color:#c8bfa0}
+.chni-input:focus{border-color:#a89878}
+.chni-btn{padding:6px 12px;background:#5c7a4e;border:none;border-radius:10px;color:#f0ebe0;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif}
+
+.add-box{background:#faf7f0;border:1.5px dashed #c8bfa0;border-radius:14px;padding:16px;margin-top:6px}
+.add-box-title{font-size:11px;color:#b0a07a;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.acb-input{width:100%;background:#fff;border:1px solid #d4c9a8;border-radius:10px;padding:8px 12px;color:#3d3526;font-size:12px;outline:none;margin-bottom:8px;font-family:'Inter',sans-serif}
+.acb-input::placeholder{color:#c8bfa0}
+.acb-input:focus{border-color:#a89878}
+.acb-textarea{width:100%;background:#fff;border:1px solid #d4c9a8;border-radius:10px;padding:8px 12px;color:#3d3526;font-size:12px;outline:none;resize:none;font-family:'Inter',sans-serif;line-height:1.6;margin-bottom:8px}
+.acb-textarea::placeholder{color:#c8bfa0}
+.acb-textarea:focus{border-color:#a89878}
+.acb-btn{padding:7px 18px;background:#5c7a4e;border:none;border-radius:10px;color:#f0ebe0;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500}
+.acb-btn:hover{background:#4a6640}
+
+.divider{height:1px;background:#e8e0cc;margin:1.2rem 0}
+</style>
+</head>
+<body>
+<div class="deco" style="top:24px;right:24px;opacity:.92">
+<svg width="72" height="72" viewBox="0 0 72 72">
+  <!-- Totoro -->
+  <ellipse cx="36" cy="44" rx="22" ry="24" fill="#a0978a" stroke="#5a4a3a" stroke-width="1.5"/>
+  <ellipse cx="36" cy="48" rx="14" ry="16" fill="#e8e4d8"/>
+  <!-- ears -->
+  <ellipse cx="22" cy="22" rx="7" ry="11" fill="#a0978a" stroke="#5a4a3a" stroke-width="1.5" transform="rotate(-10,22,22)"/>
+  <ellipse cx="50" cy="22" rx="7" ry="11" fill="#a0978a" stroke="#5a4a3a" stroke-width="1.5" transform="rotate(10,50,22)"/>
+  <!-- belly stripes -->
+  <path d="M29 50 Q36 47 43 50" stroke="#a0978a" stroke-width="1.2" fill="none"/>
+  <path d="M27 55 Q36 51 45 55" stroke="#a0978a" stroke-width="1.2" fill="none"/>
+  <!-- eyes -->
+  <circle cx="28" cy="36" r="5" fill="white" stroke="#5a4a3a" stroke-width="1"/>
+  <circle cx="44" cy="36" r="5" fill="white" stroke="#5a4a3a" stroke-width="1"/>
+  <circle cx="29" cy="36" r="2.5" fill="#2a1a0a"/>
+  <circle cx="45" cy="36" r="2.5" fill="#2a1a0a"/>
+  <circle cx="30" cy="35" r="1" fill="white"/>
+  <circle cx="46" cy="35" r="1" fill="white"/>
+  <!-- nose -->
+  <ellipse cx="36" cy="42" rx="2" ry="1.5" fill="#5a4a3a"/>
+  <!-- cheeks -->
+  <ellipse cx="22" cy="42" rx="4" ry="2.5" fill="#e8a0a0" opacity=".5"/>
+  <ellipse cx="50" cy="42" rx="4" ry="2.5" fill="#e8a0a0" opacity=".5"/>
+  <!-- whiskers -->
+  <line x1="14" y1="40" x2="24" y2="42" stroke="#5a4a3a" stroke-width=".8"/>
+  <line x1="14" y1="43" x2="24" y2="43" stroke="#5a4a3a" stroke-width=".8"/>
+  <line x1="48" y1="42" x2="58" y2="40" stroke="#5a4a3a" stroke-width=".8"/>
+  <line x1="48" y1="43" x2="58" y2="43" stroke="#5a4a3a" stroke-width=".8"/>
+  <!-- leaf -->
+  <ellipse cx="36" cy="28" rx="5" ry="8" fill="#7aaa6a" stroke="#4a7a3a" stroke-width="1" transform="rotate(-20,36,28)"/>
+  <line x1="36" y1="21" x2="36" y2="35" stroke="#4a7a3a" stroke-width=".8" transform="rotate(-20,36,28)"/>
+</svg>
+</div>
+
+
+
+<div class="deco" style="top:40px;left:10px;font-size:14px;color:#c4a882;opacity:.55">★</div>
+<div class="deco" style="top:130px;left:6px;font-size:20px;color:#c47a7a;opacity:.4">♥</div>
+<div class="deco" style="top:220px;left:12px;font-size:13px;color:#c4a882;opacity:.45">★</div>
+<div class="deco" style="top:320px;left:5px;font-size:18px;color:#c47a7a;opacity:.38">♥</div>
+<div class="deco" style="top:440px;left:10px;font-size:12px;color:#c4a882;opacity:.42">★</div>
+<div class="deco" style="top:540px;left:6px;font-size:22px;color:#c47a7a;opacity:.35">♥</div>
+<div class="deco" style="top:650px;left:8px;font-size:14px;color:#c4a882;opacity:.4">★</div>
+<div class="deco" style="top:760px;left:5px;font-size:18px;color:#c47a7a;opacity:.38">♥</div>
+<div class="deco" style="top:160px;right:10px;font-size:16px;color:#c47a7a;opacity:.38">♥</div>
+<div class="deco" style="top:280px;right:8px;font-size:12px;color:#c4a882;opacity:.42">★</div>
+<div class="deco" style="top:390px;right:6px;font-size:20px;color:#c47a7a;opacity:.36">♥</div>
+<div class="deco" style="top:500px;right:10px;font-size:13px;color:#c4a882;opacity:.4">★</div>
+<div class="deco" style="top:620px;right:7px;font-size:18px;color:#c47a7a;opacity:.35">♥</div>
+<div class="deco" style="top:730px;right:9px;font-size:14px;color:#c4a882;opacity:.38">★</div>
+<div class="app">
+
+  <div class="hdr">
+    <div class="logo">DevOps Study Journal</div>
+    <div class="logo-sub">level 2 certification path</div>
+    <div class="hdr-actions" style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+      <button class="print-btn" onclick="printNotes()">Export notes</button>
+      <button class="print-btn" style="background:#c4a882;" onclick="if(confirm('Reset all progress and notes?')){localStorage.clear();location.reload();}">Reset</button>
+    </div>
+  </div>
+
+  <div class="overall">
+    <div class="ov-row">
+      <span class="ov-title">Overall readiness</span>
+      <span class="ov-pct" id="ovPct">0%</span>
+    </div>
+    <div class="prog-bg"><div class="prog-bar" id="ovBar" style="width:0%"></div></div>
+    <div class="cert-stats">
+      <div class="cs" style="background:#f4f8f0;border-color:#b8d4a8;color:#4a6640"><div class="cn">Terraform</div><div class="cv" id="tf-pct">0%</div><div class="cc" id="tf-done">0/0</div></div>
+      <div class="cs" style="background:#f0f4fa;border-color:#a8bcd4;color:#2a4a6a"><div class="cn">Azure SA</div><div class="cv" id="az-pct">0%</div><div class="cc" id="az-done">0/0</div></div>
+      <div class="cs" style="background:#faf4ec;border-color:#d4b88a;color:#6a4a1a"><div class="cn">AWS SAP</div><div class="cv" id="aws-pct">0%</div><div class="cc" id="aws-done">0/0</div></div>
+      <div class="cs" style="background:#f0faf4;border-color:#a8d4b8;color:#1a5a3a"><div class="cn">GCP DevOps</div><div class="cv" id="gcp-pct">0%</div><div class="cc" id="gcp-done">0/0</div></div>
+      <div class="cs" style="background:#f0f8fa;border-color:#a8ccd4;color:#1a4a5a"><div class="cn">Docker</div><div class="cv" id="docker-pct">0%</div><div class="cc" id="docker-done">0/0</div></div>
+      <div class="cs" style="background:#faf0f4;border-color:#d4a8b8;color:#5a1a2a"><div class="cn">Kubernetes</div><div class="cv" id="k8s-pct">0%</div><div class="cc" id="k8s-done">0/0</div></div>
+    </div>
+  </div>
+
+  <div style="background:#faf7f0;border:1px solid #d4c9a8;border-radius:16px;padding:14px 18px;margin-bottom:1.4rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <button onclick="prevMonth()" style="background:none;border:1px solid #d4c9a8;border-radius:20px;padding:3px 12px;color:#9a8c6e;cursor:pointer;font-size:14px">‹</button>
+      <div style="font-family:Georgia,serif;font-size:1rem;font-weight:600;color:#5c7a4e" id="cal-title"></div>
+      <button onclick="nextMonth()" style="background:none;border:1px solid #d4c9a8;border-radius:20px;padding:3px 12px;color:#9a8c6e;cursor:pointer;font-size:14px">›</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px">
+      <div style="text-align:center;font-size:10px;color:#b0a07a;font-weight:500;padding:2px">Su</div>
+      <div style="text-align:center;font-size:10px;color:#b0a07a;font-weight:500;padding:2px">Mo</div>
+      <div style="text-align:center;font-size:10px;color:#b0a07a;font-weight:500;padding:2px">Tu</div>
+      <div style="text-align:center;font-size:10px;color:#b0a07a;font-weight:500;padding:2px">We</div>
+      <div style="text-align:center;font-size:10px;color:#b0a07a;font-weight:500;padding:2px">Th</div>
+      <div style="text-align:center;font-size:10px;color:#b0a07a;font-weight:500;padding:2px">Fr</div>
+      <div style="text-align:center;font-size:10px;color:#b0a07a;font-weight:500;padding:2px">Sa</div>
+    </div>
+    <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px"></div>
+    <div id="cal-event-panel" style="display:none;margin-top:10px;border-top:1px solid #e8e0cc;padding-top:10px">
+      <div style="font-size:11px;color:#9a8c6e;margin-bottom:6px" id="cal-selected-label"></div>
+      <div id="cal-events-list" style="margin-bottom:6px"></div>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="cal-event-input" placeholder="Add a plan or note for this day..." style="flex:1;background:#fff;border:1px solid #d4c9a8;border-radius:10px;padding:6px 10px;color:#3d3526;font-size:12px;outline:none;font-family:inherit">
+        <button onclick="addCalEvent()" style="padding:6px 14px;background:#5c7a4e;border:none;border-radius:10px;color:#f0ebe0;font-size:12px;cursor:pointer;font-weight:500">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cert-tabs">
+    <button class="ctab act" id="tab-tf" onclick="showCert('tf',this)"><span class="ctab-dot" style="background:#7a9e6a"></span>Terraform</button>
+    <button class="ctab" id="tab-az" onclick="showCert('az',this)"><span class="ctab-dot" style="background:#6a8aae"></span>Azure SA</button>
+    <button class="ctab" id="tab-aws" onclick="showCert('aws',this)"><span class="ctab-dot" style="background:#c49a4a"></span>AWS SAP</button>
+    <button class="ctab" id="tab-gcp" onclick="showCert('gcp',this)"><span class="ctab-dot" style="background:#5aae7a"></span>GCP DevOps</button>
+    <button class="ctab" id="tab-docker" onclick="showCert('docker',this)"><span class="ctab-dot" style="background:#4a9aae"></span>Docker</button>
+    <button class="ctab" id="tab-k8s" onclick="showCert('k8s',this)"><span class="ctab-dot" style="background:#ae6a7a"></span>Kubernetes</button>
+  </div>
+
+  <div id="tf-sec" class="cert-sec"></div>
+  <div id="az-sec" class="cert-sec"></div>
+  <div id="aws-sec" class="cert-sec"></div>
+  <div id="gcp-sec" class="cert-sec"></div>
+  <div id="docker-sec" class="cert-sec"></div>
+  <div id="k8s-sec" class="cert-sec"></div>
+</div>
+
+<script>
+var curriculum={
+  tf:{label:'Terraform Associate',chapters:[
+    {id:'tf1',title:'Terraform Fundamentals',topics:['What is IaC and why Terraform?','HCL syntax — blocks, arguments, expressions','Providers and provider configuration','Resources and data sources','Variables — input, local, output','Terraform file structure best practices']},
+    {id:'tf2',title:'Terraform State',topics:['What is Terraform state?','State file structure and format','Remote state backends — S3, GCS, Azure Blob','State locking and consistency','terraform state commands','Sensitive data in state']},
+    {id:'tf3',title:'Modules & Reusability',topics:['Creating and using modules','Module inputs and outputs','Public registry modules','Module versioning','Nested modules','Terragrunt overview']},
+    {id:'tf4',title:'Workspaces & Environments',topics:['Terraform workspaces concept','Managing multiple environments','Workspace-specific variables','Workspace vs separate state files']},
+    {id:'tf5',title:'Terraform CLI & Workflow',topics:['init, plan, apply, destroy','fmt, validate, show','Import existing resources','Taint and replace','terraform console and expressions','Refresh and reconcile']},
+    {id:'tf6',title:'CI/CD Integration',topics:['Running Terraform in pipelines','Terraform Cloud and Enterprise','Atlantis for pull request automation','Storing credentials securely in CI','Drift detection','Automated testing with Terratest']},
+    {id:'tf7',title:'Exam Prep',topics:['Exam objectives walkthrough','Practice — IaC concepts','Practice — state management','Practice — modules','Mock exam review','Weak area revision']},
+  ]},
+  az:{label:'Azure Solutions Architect Expert',chapters:[
+    {id:'az1',title:'Azure Fundamentals',topics:['Regions, availability zones, resource groups','Subscriptions and management groups','Azure Resource Manager (ARM)','Azure portal, CLI, PowerShell, SDKs','Cost management basics']},
+    {id:'az2',title:'Azure Compute',topics:['Virtual Machines — sizing, disks, availability sets','VM Scale Sets','Azure App Service and Plans','Azure Container Instances (ACI)','Azure Kubernetes Service (AKS)','Azure Functions']},
+    {id:'az3',title:'Azure Networking',topics:['VNet and subnets','Network Security Groups (NSG)','Load Balancer vs Application Gateway','Azure DNS','VNet Peering and VPN Gateway','ExpressRoute','Azure Front Door and CDN']},
+    {id:'az4',title:'Azure Storage',topics:['Blob, File, Queue, Table storage','Storage tiers — Hot, Cool, Archive','Replication — LRS, GRS, ZRS','Azure Data Lake Storage','SAS tokens and access keys','Storage lifecycle policies']},
+    {id:'az5',title:'Azure Identity & Security',topics:['Azure Active Directory (Entra ID)','RBAC — roles, scope, assignments','Managed identities','Key Vault — secrets, keys, certificates','Azure Policy and Blueprints','Microsoft Defender for Cloud']},
+    {id:'az6',title:'Azure Databases',topics:['Azure SQL vs SQL Managed Instance','Managed SQL vs self-managed tradeoffs','Azure Cosmos DB','Azure Database for PostgreSQL and MySQL','Elastic pools','Read replicas and geo-replication']},
+    {id:'az7',title:'Azure DevOps & Pipelines',topics:['Azure DevOps services overview','Azure Repos — Git workflows','Azure Pipelines — YAML pipelines','Build agents — hosted vs self-hosted','Azure Artifacts','Release pipelines and environments','Deployment strategies — blue/green, canary']},
+    {id:'az8',title:'Architectural Thinking',topics:['Well-Architected Framework pillars','High availability and disaster recovery','Microservices vs monolith on Azure','Event-driven — Event Grid, Service Bus','Caching with Azure Cache for Redis','API Management (APIM)']},
+    {id:'az9',title:'Exam Prep',topics:['Exam domains review','Case study practice','Practice — compute','Practice — networking','Practice — identity and security','Mock exam and review']},
+  ]},
+  aws:{label:'AWS Solutions Architect Professional',chapters:[
+    {id:'aws1',title:'AWS Core Services',topics:['Global infrastructure — regions, AZs, edge locations','IAM — users, roles, policies, STS','EC2 — instance types, purchasing options, placement groups','S3 — storage classes, versioning, replication, lifecycle','VPC — subnets, route tables, IGW, NAT, security groups','AWS CLI and SDKs']},
+    {id:'aws2',title:'Compute & Containers',topics:['EC2 Auto Scaling — policies, health checks','Elastic Load Balancing — ALB, NLB, CLB','AWS Lambda — triggers, concurrency, layers','ECS — task definitions, services, Fargate','EKS — managed Kubernetes on AWS','AWS Batch and Elastic Beanstalk']},
+    {id:'aws3',title:'Networking & CDN',topics:['VPC advanced — Transit Gateway, VPC Peering','Direct Connect and Site-to-Site VPN','Route 53 — routing policies, health checks','CloudFront — distributions, origins, behaviors','API Gateway — REST, HTTP, WebSocket','AWS Global Accelerator','CDN vs Edge computing']},
+    {id:'aws4',title:'Storage & Databases',topics:['EBS — volume types, snapshots, encryption','EFS and FSx','RDS — Multi-AZ, read replicas, parameter groups','Aurora — clusters, serverless, global database','DynamoDB — partition keys, GSI, LSI, streams','ElastiCache — Redis vs Memcached','Redshift, Athena, Glue overview']},
+    {id:'aws5',title:'Security & Compliance',topics:['AWS Organizations and SCPs','AWS Control Tower','KMS — CMKs, key policies, envelope encryption','Secrets Manager vs Parameter Store','AWS WAF, Shield, GuardDuty','CloudTrail, Config, Security Hub','Certificate Manager (ACM)']},
+    {id:'aws6',title:'CI/CD & Developer Tools',topics:['CodeCommit — Git repos on AWS','CodeBuild — build environments, buildspec.yml','CodeDeploy — in-place vs blue/green','CodePipeline — stages, actions, artifacts','CodeArtifact','AWS CDK basics','Elastic Container Registry (ECR)']},
+    {id:'aws7',title:'Architecture & Design',topics:['Well-Architected Framework — 6 pillars','Event-driven — SNS, SQS, EventBridge','Serverless architecture patterns','Caching strategies — CloudFront, ElastiCache, DAX','Disaster recovery — RPO, RTO strategies','Cost optimization strategies','Multi-account architecture']},
+    {id:'aws8',title:'CloudFormation & IaC',topics:['CloudFormation template structure','Parameters, mappings, conditions, outputs','CloudFormation StackSets','Change sets and drift detection','CloudFormation vs Terraform','AWS SAM for serverless']},
+    {id:'aws9',title:'Exam Prep',topics:['Exam domains and weightings','Practice — resilient architectures','Practice — high-performing architectures','Practice — security','Practice — cost optimization','Full mock exam and review']},
+  ]},
+  gcp:{label:'GCP Cloud DevOps Engineer',chapters:[
+    {id:'gcp1',title:'GCP Fundamentals',topics:['Resource hierarchy — org, folders, projects','IAM — roles, policies, service accounts','Compute Engine — instances, machine types','Networking — VPC, subnets, firewall rules','Cloud Storage — buckets, classes, lifecycle','Cloud SDK and gcloud CLI']},
+    {id:'gcp2',title:'Compute & Containers',topics:['GKE — clusters, node pools','Cloud Run — serverless containers','App Engine — standard vs flexible','Cloud Functions','Anthos overview','Managed instance groups and autoscaling']},
+    {id:'gcp3',title:'CI/CD — Cloud Build',topics:['Cloud Build — triggers, steps, cloudbuild.yaml','Artifact Registry','Cloud Deploy — delivery pipelines, targets','Binary Authorization','Cloud Source Repositories','Integration with GitHub and Bitbucket']},
+    {id:'gcp4',title:'Networking',topics:['Cloud Load Balancing — HTTP(S), TCP, UDP','Cloud CDN','Cloud DNS','VPN and Interconnect','Shared VPC and VPC peering','Network Intelligence Center']},
+    {id:'gcp5',title:'Storage & Databases',topics:['Cloud SQL — MySQL, PostgreSQL, SQL Server','Cloud Spanner','Firestore and Datastore','Bigtable','BigQuery fundamentals','Memorystore — Redis and Memcached']},
+    {id:'gcp6',title:'Security & Operations',topics:['Cloud Armor — WAF and DDoS protection','Secret Manager','Cloud KMS','Security Command Center','Cloud Logging and Cloud Monitoring','SLO, SLI, Error budget concepts']},
+    {id:'gcp7',title:'Configuration Management',topics:['Ansible — playbooks, inventory, roles, modules','Ansible for GCP resource management','Puppet — manifests, modules, catalog','Chef — recipes, cookbooks, knife','Choosing the right config management tool','IaC vs config management']},
+    {id:'gcp8',title:'AI & GPU Workloads',topics:['Vertex AI overview','AI API deployment basics','GPU instance types on GCP','AI API integration patterns','Model serving with Cloud Run','High-level AI system design']},
+    {id:'gcp9',title:'Exam Prep',topics:['Exam domains review','Practice — CI/CD and automation','Practice — site reliability','Practice — security','Practice — monitoring and logging','Mock exam and review']},
+  ]},
+  docker:{label:'Docker',chapters:[
+    {id:'dk1',title:'Docker Fundamentals',topics:['What is Docker and containerization?','Docker architecture — daemon, client, registry','Docker vs Virtual Machines','Installing Docker and Docker Desktop','Docker Hub and image registries','Basic Docker CLI commands']},
+    {id:'dk2',title:'Docker Images',topics:['What is a Docker image?','Pulling and pushing images','Image layers and union filesystem','Dockerfile — FROM, RUN, COPY, ADD, CMD, ENTRYPOINT','Multi-stage builds','Building and tagging images','.dockerignore file']},
+    {id:'dk3',title:'Docker Containers',topics:['Running containers — docker run flags','Container lifecycle — create, start, stop, remove','Interactive vs detached mode','Container logs and exec','Environment variables in containers','Resource limits — CPU and memory','Restart policies']},
+    {id:'dk4',title:'Docker Networking',topics:['Network types — bridge, host, none, overlay','Creating custom networks','Container-to-container communication','Port binding and publishing','DNS resolution in Docker networks','Macvlan networks']},
+    {id:'dk5',title:'Volumes & Storage',topics:['Volumes vs bind mounts vs tmpfs','Creating and managing volumes','Sharing volumes between containers','Volume drivers','Backup and restore volumes','Storage best practices']},
+    {id:'dk6',title:'Docker Compose',topics:['What is Docker Compose?','docker-compose.yml structure','Services, networks, volumes in Compose','Environment files (.env)','Compose commands — up, down, logs, ps','Multi-container app setup','Compose override files']},
+    {id:'dk7',title:'Docker Security',topics:['Running containers as non-root','Read-only filesystems','Secrets management in Docker','Image scanning — Trivy, Snyk','Docker Content Trust','Capabilities and seccomp profiles','Least privilege principle']},
+    {id:'dk8',title:'Docker in CI/CD',topics:['Building images in pipelines','Docker layer caching in CI','Multi-platform builds with buildx','Pushing to ECR, GCR, ACR','Docker-in-Docker (DinD)','Kaniko for rootless builds','Docker image optimization tips']},
+  ]},
+  k8s:{label:'Kubernetes',chapters:[
+    {id:'k81',title:'Kubernetes Fundamentals',topics:['What is Kubernetes and why use it?','Architecture — control plane vs worker nodes','API server, etcd, scheduler, controller manager','kubelet, kube-proxy, container runtime','kubectl CLI setup and basics','Namespaces and context']},
+    {id:'k82',title:'Pods & Workloads',topics:['What is a Pod?','Pod lifecycle and phases','Multi-container pods — sidecar, ambassador, adapter','ReplicaSets','Deployments — rolling updates, rollbacks','StatefulSets','DaemonSets','Jobs and CronJobs']},
+    {id:'k83',title:'Services & Networking',topics:['ClusterIP, NodePort, LoadBalancer, ExternalName','Headless services','Ingress — rules, paths, TLS','Ingress controllers — Nginx, Traefik','CoreDNS and service discovery','Network Policies','Kubernetes DNS resolution']},
+    {id:'k84',title:'Configuration & Secrets',topics:['ConfigMaps — creating and consuming','Secrets — types and usage','Mounting configs as volumes vs env vars','Secret encryption at rest','External Secrets Operator','Kustomize for environment configs']},
+    {id:'k85',title:'Storage in Kubernetes',topics:['Volumes — emptyDir, hostPath, configMap','PersistentVolumes (PV) and PersistentVolumeClaims (PVC)','StorageClasses and dynamic provisioning','Access modes — RWO, ROX, RWX','CSI drivers','StatefulSet storage patterns']},
+    {id:'k86',title:'Scaling & Scheduling',topics:['Horizontal Pod Autoscaler (HPA)','Vertical Pod Autoscaler (VPA)','Cluster Autoscaler','Resource requests and limits','Node selectors, affinity, anti-affinity','Taints and tolerations','Pod Priority and Preemption']},
+    {id:'k87',title:'Kubernetes Security',topics:['RBAC — roles, rolebindings, clusterroles','ServiceAccounts','Pod Security Standards (PSS)','Network Policies for traffic control','Admission controllers','Secrets encryption','Image pull policies and private registries','OPA and Gatekeeper']},
+    {id:'k88',title:'Observability & Troubleshooting',topics:['kubectl logs, describe, exec, port-forward','Liveness, readiness, startup probes','Metrics Server and kubectl top','Prometheus and Grafana stack','Jaeger and distributed tracing basics','Kubernetes events','Common failure patterns and fixes']},
+    {id:'k89',title:'Helm & Package Management',topics:['What is Helm?','Charts, values, templates','Installing and upgrading releases','Helm repositories','Writing custom Helm charts','Helm hooks','Helmfile for multi-chart management']},
+    {id:'k8a',title:'Managed Kubernetes — EKS, AKS, GKE',topics:['EKS — node groups, Fargate, add-ons','AKS — node pools, Azure CNI, AGIC','GKE — Autopilot vs Standard','Cluster upgrade strategies','Multi-cluster patterns','Service mesh — Istio, Linkerd','Kubernetes in CI/CD pipelines']},
+  ]},
+};
+
+var topicState={},notes={},chNotes={};
+
+function tk(chId,ti){return chId+'__'+ti;}
+
+function buildChHTML(ck,ch,ci){
+  var rows='';
+  for(var ti=0;ti<ch.topics.length;ti++){
+    var k=tk(ch.id,ti);
+    rows+='<div>'+
+      '<div class="topic-item">'+
+        '<div class="t-check" id="tc-'+k+'" onclick="toggleTopic(\''+ck+'\',\''+ch.id+'\','+ti+')"></div>'+
+        '<span class="t-name" id="tn-'+k+'">'+ch.topics[ti]+'</span>'+
+        '<button class="t-note-btn" id="nb-'+k+'" onclick="toggleNP(\''+ch.id+'\','+ti+')">+ note</button>'+
+      '</div>'+
+      '<div id="np-'+k+'" style="display:none">'+
+        '<div class="note-panel">'+
+          '<textarea id="nta-'+k+'" rows="3" placeholder="What did you learn? Key commands, concepts, things to remember..."></textarea>'+
+          '<div class="note-footer">'+
+            '<button class="note-cancel" onclick="toggleNP(\''+ch.id+'\','+ti+')">cancel</button>'+
+            '<button class="note-save" onclick="saveNote(\''+ch.id+'\','+ti+')">save note</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+  return '<div class="chapter" id="chapter-'+ch.id+'">'+
+    '<div class="ch-header" onclick="toggleCh(\''+ch.id+'\')">'+
+      '<span class="ch-num">'+(ci+1)+'.</span>'+
+      '<div class="ch-check" id="chk-'+ch.id+'"></div>'+
+      '<div class="ch-title">'+ch.title+'</div>'+
+      '<div class="ch-meta" id="meta-'+ch.id+'">0 / '+ch.topics.length+'</div>'+
+      '<div class="ch-arrow" id="arr-'+ch.id+'">▼</div>'+
+    '</div>'+
+    '<div class="ch-body" id="body-'+ch.id+'">'+
+      '<div class="topics-list">'+rows+'</div>'+
+      '<div class="ch-note-area">'+
+        '<div class="ch-note-label">chapter notes</div>'+
+        '<div id="chn-'+ch.id+'"></div>'+
+        '<div class="chni-row">'+
+          '<input type="text" class="chni-input" id="chni-'+ch.id+'" placeholder="Add a summary note for this chapter...">'+
+          '<button class="chni-btn" onclick="addChNote(\''+ch.id+'\')">save</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function buildAddBox(ck){
+  return '<div class="add-box" id="add-ch-'+ck+'">'+
+    '<div class="add-box-title">+ add a chapter you covered</div>'+
+    '<input type="text" class="acb-input" id="ach-title-'+ck+'" placeholder="Chapter title...">'+
+    '<textarea class="acb-textarea" id="ach-topics-'+ck+'" rows="3" placeholder="Topics covered — one per line..."></textarea>'+
+    '<div style="display:flex;justify-content:flex-end">'+
+      '<button class="acb-btn" onclick="addCustomCh(\''+ck+'\')">add chapter</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function buildAll(){
+  var cks=Object.keys(curriculum);
+  for(var i=0;i<cks.length;i++){
+    var ck=cks[i],cert=curriculum[ck],sec=document.getElementById(ck+'-sec'),html='';
+    for(var ci=0;ci<cert.chapters.length;ci++) html+=buildChHTML(ck,cert.chapters[ci],ci);
+    html+=buildAddBox(ck);
+    sec.innerHTML=html;
+  }
+  showCert('tf',document.getElementById('tab-tf'));
+  updateProgress();
+}
+
+function addCustomCh(ck){
+  var tEl=document.getElementById('ach-title-'+ck),topEl=document.getElementById('ach-topics-'+ck);
+  var title=tEl.value.trim();
+  if(!title){tEl.focus();return;}
+  var lines=topEl.value.trim().split('\n'),topics=[];
+  for(var i=0;i<lines.length;i++){var l=lines[i].trim();if(l)topics.push(l);}
+  if(!topics.length)topics=['Topic 1'];
+  var chId='custom-'+ck+'-'+Date.now();
+  var ch={id:chId,title:title,topics:topics};
+  curriculum[ck].chapters.push(ch);
+  var ci=curriculum[ck].chapters.length-1;
+  var sec=document.getElementById(ck+'-sec'),addBox=document.getElementById('add-ch-'+ck);
+  var div=document.createElement('div');
+  div.innerHTML=buildChHTML(ck,ch,ci);
+  sec.insertBefore(div.firstChild,addBox);
+  tEl.value='';topEl.value='';
+  updateProgress();
+}
+
+function toggleCh(chId){
+  var body=document.getElementById('body-'+chId),arr=document.getElementById('arr-'+chId);
+  var open=body.classList.toggle('open');
+  if(open)arr.classList.add('open');else arr.classList.remove('open');
+}
+
+function toggleTopic(ck,chId,ti){
+  var k=tk(chId,ti);
+  topicState[k]=!topicState[k];
+  var tc=document.getElementById('tc-'+k),tn=document.getElementById('tn-'+k);
+  if(topicState[k]){tc.classList.add('done');tc.textContent='✓';tn.classList.add('done-txt');}
+  else{tc.classList.remove('done');tc.textContent='';tn.classList.remove('done-txt');}
+  var chs=curriculum[ck].chapters,ch=null;
+  for(var i=0;i<chs.length;i++){if(chs[i].id===chId){ch=chs[i];break;}}
+  if(ch){
+    var done=0;
+    for(var j=0;j<ch.topics.length;j++){if(topicState[tk(chId,j)])done++;}
+    document.getElementById('meta-'+chId).textContent=done+' / '+ch.topics.length;
+    var chk=document.getElementById('chk-'+chId);
+    if(done===ch.topics.length){chk.classList.add('done');chk.textContent='✓';}
+    else{chk.classList.remove('done');chk.textContent='';}
+  }
+  updateProgress();
+}
+
+function toggleNP(chId,ti){
+  var k=tk(chId,ti),p=document.getElementById('np-'+k);
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+
+function saveNote(chId,ti){
+  var k=tk(chId,ti),txt=document.getElementById('nta-'+k).value.trim();
+  notes[k]=txt;
+  var btn=document.getElementById('nb-'+k);
+  if(txt){btn.classList.add('has-note');btn.textContent='note saved';}
+  else{btn.classList.remove('has-note');btn.textContent='+ note';}
+  document.getElementById('np-'+k).style.display='none';
+}
+
+function addChNote(chId){
+  var inp=document.getElementById('chni-'+chId);
+  if(!inp.value.trim())return;
+  if(!chNotes[chId])chNotes[chId]=[];
+  chNotes[chId].push(inp.value.trim());
+  inp.value='';
+  renderChNotes(chId);
+}
+
+function delChNote(chId,i){chNotes[chId].splice(i,1);renderChNotes(chId);}
+
+function renderChNotes(chId){
+  var el=document.getElementById('chn-'+chId);
+  if(!el)return;
+  var arr=chNotes[chId]||[],html='';
+  for(var i=0;i<arr.length;i++)
+    html+='<div class="ch-saved-note">'+arr[i]+'<button class="del-note" onclick="delChNote(\''+chId+'\','+i+')">✕</button></div>';
+  el.innerHTML=html;
+}
+
+function updateProgress(){
+  var tot=0,don=0,cks=Object.keys(curriculum);
+  for(var i=0;i<cks.length;i++){
+    var ck=cks[i],cert=curriculum[ck],ct=0,cd=0;
+    for(var j=0;j<cert.chapters.length;j++){
+      var ch=cert.chapters[j];
+      for(var t=0;t<ch.topics.length;t++){ct++;tot++;if(topicState[tk(ch.id,t)]){cd++;don++;}}
+    }
+    var pct=ct?Math.round(cd/ct*100):0;
+    document.getElementById(ck+'-pct').textContent=pct+'%';
+    document.getElementById(ck+'-done').textContent=cd+'/'+ct;
+  }
+  var ov=tot?Math.round(don/tot*100):0;
+  document.getElementById('ovPct').textContent=ov+'%';
+  document.getElementById('ovBar').style.width=ov+'%';
+}
+
+function showCert(key,btn){
+  var secs=document.querySelectorAll('.cert-sec');
+  for(var i=0;i<secs.length;i++)secs[i].classList.remove('active');
+  document.getElementById(key+'-sec').classList.add('active');
+  var tabs=document.querySelectorAll('.ctab');
+  for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('act');
+  btn.classList.add('act');
+}
+
+function printNotes(){
+  var win=window.open('','_blank');
+  var html='<html><head><title>Study Notes</title><style>body{font-family:Georgia,serif;max-width:750px;margin:0 auto;padding:2rem;color:#2d2416;background:#faf7f0}h1{font-size:1.6rem;color:#5c7a4e;margin-bottom:.3rem}h2{font-size:1.2rem;margin:1.5rem 0 .5rem;color:#3d5a30;border-bottom:1px solid #d4c9a8;padding-bottom:4px}h3{font-size:1rem;margin:.7rem 0 .2rem;color:#5c4a2a;font-style:italic}.tnote{background:#f4f8f0;border-left:3px solid #7a9e6a;padding:6px 10px;font-size:.85rem;margin:.2rem 0;border-radius:0 6px 6px 0}.chnote{background:#faf4ec;border-left:3px solid #c49a4a;padding:6px 10px;font-size:.85rem;margin:.2rem 0;border-radius:0 6px 6px 0}p{font-size:.82rem;color:#9a8c6e}</style></head><body>';
+  html+='<h1>DevOps Study Notes</h1><p>Exported '+new Date().toLocaleString()+'</p>';
+  var cks=Object.keys(curriculum);
+  for(var i=0;i<cks.length;i++){
+    var ck=cks[i],cert=curriculum[ck],hasContent=false;
+    for(var j=0;j<cert.chapters.length;j++){
+      var ch=cert.chapters[j];
+      for(var t=0;t<ch.topics.length;t++){if(notes[tk(ch.id,t)]){hasContent=true;break;}}
+      if((chNotes[ch.id]||[]).length)hasContent=true;
+    }
+    if(!hasContent)continue;
+    html+='<h2>'+cert.label+'</h2>';
+    for(var j=0;j<cert.chapters.length;j++){
+      var ch=cert.chapters[j],topicNotes=[],done=0;
+      for(var t=0;t<ch.topics.length;t++){
+        if(topicState[tk(ch.id,t)])done++;
+        if(notes[tk(ch.id,t)])topicNotes.push({t:ch.topics[t],k:tk(ch.id,t)});
+      }
+      var chN=chNotes[ch.id]||[];
+      if(!topicNotes.length&&!chN.length)continue;
+      html+='<h2>'+ch.title+' ('+done+'/'+ch.topics.length+')</h2>';
+      for(var t=0;t<topicNotes.length;t++)
+        html+='<h3>'+(topicState[topicNotes[t].k]?'✓ ':' ')+topicNotes[t].t+'</h3><div class="tnote">'+notes[topicNotes[t].k]+'</div>';
+      if(chN.length){html+='<h3>Chapter notes</h3>';for(var n=0;n<chN.length;n++)html+='<div class="chnote">'+chN[n]+'</div>';}
+    }
+  }
+  html+='</body></html>';
+  win.document.write(html);win.document.close();win.print();
+}
+
+var calYear, calMonth, calSelected=null, calEvents={};
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function calInit(){var n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();renderCal();}
+function prevMonth(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCal();}
+function nextMonth(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCal();}
+function renderCal(){
+  document.getElementById('cal-title').textContent=MONTHS[calMonth]+' '+calYear;
+  var grid=document.getElementById('cal-grid');
+  grid.innerHTML='';
+  var first=new Date(calYear,calMonth,1).getDay();
+  var days=new Date(calYear,calMonth+1,0).getDate();
+  var today=new Date();
+  var isThisMonth=today.getFullYear()===calYear&&today.getMonth()===calMonth;
+  for(var i=0;i<first;i++){
+    var blank=document.createElement('div');
+    blank.style.cssText='height:30px;';
+    grid.appendChild(blank);
+  }
+  for(var d=1;d<=days;d++){
+    var key=calYear+'-'+(calMonth+1)+'-'+d;
+    var hasEvent=(calEvents[key]&&calEvents[key].length);
+    var isToday=isThisMonth&&today.getDate()===d;
+    var isSel=calSelected===key;
+    var cell=document.createElement('div');
+    cell.onclick=(function(k){return function(){selectCalDay(k);};})(key);
+    var bg=isSel?'#7a9e6a':isToday?'#e8f0e0':'#fff';
+    var col=isSel?'#fff':isToday?'#5c7a4e':'#3d3526';
+    var border=isSel?'#7a9e6a':isToday?'#a8c898':'#e8e0cc';
+    cell.style.cssText='height:30px;border-radius:8px;border:1px solid '+border+';background:'+bg+';display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;position:relative;';
+    cell.innerHTML='<span style="font-size:11px;font-weight:500;color:'+col+'">'+d+'</span>'+(hasEvent?'<span style="width:5px;height:5px;border-radius:50%;background:'+(isSel?'#fff':'#c47a7a')+';position:absolute;bottom:3px;"></span>':'');
+    grid.appendChild(cell);
+  }
+}
+function selectCalDay(key){
+  calSelected=calSelected===key?null:key;
+  var panel=document.getElementById('cal-event-panel');
+  if(!calSelected){panel.style.display='none';renderCal();return;}
+  var parts=key.split('-');
+  document.getElementById('cal-selected-label').textContent=MONTHS[parseInt(parts[1])-1]+' '+parts[2]+', '+parts[0];
+  panel.style.display='block';
+  renderCalEvents(key);
+  renderCal();
+}
+function renderCalEvents(key){
+  var list=document.getElementById('cal-events-list');
+  var evs=calEvents[key]||[];
+  if(!evs.length){list.innerHTML='<div style="font-size:11px;color:#b0a07a;font-style:italic;">No plans yet — add one below</div>';return;}
+  list.innerHTML=evs.map(function(e,i){
+    return '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #ede7d5;">'+
+      '<span style="width:6px;height:6px;border-radius:50%;background:#7a9e6a;flex-shrink:0;"></span>'+
+      '<span style="flex:1;font-size:12px;color:#5c4a2a;">'+e+'</span>'+
+      '<button onclick="delCalEvent(\''+key+'\','+i+')" style="background:none;border:none;color:#c8bfa0;cursor:pointer;font-size:12px;">✕</button>'+
+    '</div>';
+  }).join('');
+}
+function addCalEvent(){
+  var inp=document.getElementById('cal-event-input');
+  if(!inp.value.trim()||!calSelected)return;
+  if(!calEvents[calSelected])calEvents[calSelected]=[];
+  calEvents[calSelected].push(inp.value.trim());
+  inp.value='';
+  renderCalEvents(calSelected);
+  renderCal();
+}
+function delCalEvent(key,i){
+  calEvents[key].splice(i,1);
+  renderCalEvents(key);
+  renderCal();
+}
+calInit();
+function saveToStorage(){
+  try{
+    localStorage.setItem('devops_topicState',JSON.stringify(topicState));
+    localStorage.setItem('devops_notes',JSON.stringify(notes));
+    localStorage.setItem('devops_chNotes',JSON.stringify(chNotes));
+    localStorage.setItem('devops_calEvents',JSON.stringify(calEvents));
+  }catch(e){}
+}
+
+function loadFromStorage(){
+  try{
+    var ts=localStorage.getItem('devops_topicState');
+    var no=localStorage.getItem('devops_notes');
+    var cn=localStorage.getItem('devops_chNotes');
+    var ce=localStorage.getItem('devops_calEvents');
+    if(ts) topicState=JSON.parse(ts);
+    if(no) notes=JSON.parse(no);
+    if(cn) chNotes=JSON.parse(cn);
+    if(ce) calEvents=JSON.parse(ce);
+  }catch(e){}
+}
+
+loadFromStorage();
+buildAll();
+
+var _origToggleTopic=toggleTopic;
+toggleTopic=function(ck,chId,ti){_origToggleTopic(ck,chId,ti);saveToStorage();};
+var _origSaveNote=saveNote;
+saveNote=function(chId,ti){_origSaveNote(chId,ti);saveToStorage();};
+var _origAddChNote=addChNote;
+addChNote=function(chId){_origAddChNote(chId);saveToStorage();};
+var _origDelChNote=delChNote;
+delChNote=function(chId,i){_origDelChNote(chId,i);saveToStorage();};
+var _origAddCalEvent=addCalEvent;
+addCalEvent=function(){_origAddCalEvent();saveToStorage();};
+var _origDelCalEvent=delCalEvent;
+delCalEvent=function(key,i){_origDelCalEvent(key,i);saveToStorage();};
+</script>
+</body>
+</html>
